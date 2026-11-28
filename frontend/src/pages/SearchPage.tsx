@@ -22,15 +22,24 @@ export const SearchPage: React.FC = () => {
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  // Load categories once
+  const hasActiveSearch = Boolean(
+    keyword.trim() || type || categoryId || city.trim() || startDate || endDate || searchParams.toString()
+  );
+
   useEffect(() => {
     categoryService.getActiveCategories().then(setCategories).catch(() => {});
   }, []);
 
-  // Fetch search results whenever filters change
   const fetchResults = async () => {
+    if (!hasActiveSearch) {
+      setItems([]);
+      setTotalPages(0);
+      setTotalElements(0);
+      return;
+    }
+
     try {
       setLoading(true);
       const params: any = {
@@ -72,7 +81,9 @@ export const SearchPage: React.FC = () => {
     if (startDate) newParams.set('startDate', startDate);
     if (endDate) newParams.set('endDate', endDate);
     setSearchParams(newParams);
-    fetchResults();
+    if (newParams.toString()) {
+      fetchResults();
+    }
   };
 
   const handleClearFilters = () => {
@@ -83,44 +94,47 @@ export const SearchPage: React.FC = () => {
     setStartDate('');
     setEndDate('');
     setPage(0);
+    setItems([]);
+    setTotalPages(0);
+    setTotalElements(0);
     setSearchParams(new URLSearchParams());
   };
 
   const activeFiltersCount = [keyword, type, categoryId, city, startDate, endDate].filter(Boolean).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#F1F5F9]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-[#0F172A]">
       {/* Page Header */}
       <div>
-        <h1 className="text-3xl font-extrabold text-[#F1F5F9] tracking-tight">Public Item Discovery</h1>
-        <p className="text-sm text-[#94A3B8] mt-1">
-          Search and filter lost and found belongings across all registered categories and regions.
+        <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">Search Lost &amp; Found Items</h1>
+        <p className="text-sm text-[#64748B] mt-1">
+          Search reported belongings by keyword, city, category, or date range.
         </p>
       </div>
 
-      {/* Filter and Search Bar Card */}
-      <div className="bg-[#121A2B] p-6 rounded-2xl border border-[#2B3850] shadow-card space-y-5">
+      {/* Filter Card */}
+      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-subtle space-y-4">
         <form onSubmit={handleSearchSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative flex items-center">
-              <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5" />
+              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search keywords (e.g. iPhone, wallet, keys)..."
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                className="w-full h-10 pl-10 pr-3.5 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6]"
               />
             </div>
 
             <div className="md:col-span-3 relative flex items-center">
-              <MapPin className="w-4 h-4 text-[#94A3B8] absolute left-3.5" />
+              <MapPin className="w-4 h-4 text-[#64748B] absolute left-3.5 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Filter by city..."
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                className="w-full h-10 pl-10 pr-3.5 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6]"
               />
             </div>
 
@@ -131,11 +145,11 @@ export const SearchPage: React.FC = () => {
                   setCategoryId(e.target.value);
                   setPage(0);
                 }}
-                className="w-full py-2.5 px-3 bg-[#182338] border border-[#2B3850] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] text-[#F1F5F9]"
+                className="w-full h-10 px-3 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6]"
               >
-                <option value="" className="bg-[#182338]">All Categories</option>
+                <option value="">All Categories</option>
                 {categories.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[#182338]">
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
@@ -145,16 +159,17 @@ export const SearchPage: React.FC = () => {
             <div className="md:col-span-2 flex gap-2">
               <button
                 type="submit"
-                className="flex-1 py-2.5 px-4 bg-[#6D5EF7] hover:bg-[#5B4CE6] text-white font-semibold rounded-xl text-sm transition shadow-md shadow-[#6D5EF7]/25 cursor-pointer"
+                className="flex-1 h-10 px-4 bg-[#172554] hover:bg-[#1E3A8A] text-white font-medium rounded-lg text-sm transition-colors cursor-pointer"
               >
-                Filter
+                Search
               </button>
               {activeFiltersCount > 0 && (
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="p-2.5 text-[#94A3B8] hover:text-[#F1F5F9] border border-[#2B3850] rounded-xl bg-[#182338] hover:bg-[#202E48] transition cursor-pointer"
+                  className="h-10 px-3 text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0] rounded-lg bg-white hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                   title="Clear all filters"
+                  aria-label="Clear all filters"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -162,17 +177,17 @@ export const SearchPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Type Toggle & Advanced Date Filter */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#2B3850] text-xs">
-            <div className="flex items-center gap-1 bg-[#182338] p-1 rounded-xl border border-[#2B3850]">
+          {/* Type Toggle & Date Filter */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#E2E8F0] text-xs">
+            <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-lg border border-[#E2E8F0]">
               <button
                 type="button"
                 onClick={() => {
                   setType('');
                   setPage(0);
                 }}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  type === '' ? 'bg-[#6D5EF7] text-white shadow-sm' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                  type === '' ? 'bg-[#172554] text-white' : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 All Reports
@@ -183,8 +198,8 @@ export const SearchPage: React.FC = () => {
                   setType('LOST');
                   setPage(0);
                 }}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  type === 'LOST' ? 'bg-rose-600 text-white shadow-sm' : 'text-[#94A3B8] hover:text-rose-400'
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                  type === 'LOST' ? 'bg-rose-600 text-white' : 'text-[#64748B] hover:text-rose-600'
                 }`}
               >
                 Lost Only
@@ -195,93 +210,101 @@ export const SearchPage: React.FC = () => {
                   setType('FOUND');
                   setPage(0);
                 }}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  type === 'FOUND' ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#94A3B8] hover:text-emerald-400'
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                  type === 'FOUND' ? 'bg-emerald-600 text-white' : 'text-[#64748B] hover:text-emerald-600'
                 }`}
               >
                 Found Only
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-[#94A3B8]">
-              <span>Incident Date Between:</span>
+            <div className="flex flex-wrap items-center gap-2 text-[#64748B]">
+              <span>Incident date:</span>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="px-2.5 py-1 bg-[#182338] border border-[#2B3850] rounded-lg text-xs text-[#F1F5F9] focus:outline-none focus:ring-1 focus:ring-[#6D5EF7]"
+                className="px-2.5 py-1.5 bg-white border border-[#E2E8F0] rounded-md text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6]"
               />
-              <span>and</span>
+              <span>to</span>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="px-2.5 py-1 bg-[#182338] border border-[#2B3850] rounded-lg text-xs text-[#F1F5F9] focus:outline-none focus:ring-1 focus:ring-[#6D5EF7]"
+                className="px-2.5 py-1.5 bg-white border border-[#E2E8F0] rounded-md text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6]"
               />
             </div>
           </div>
         </form>
       </div>
 
-      {/* Results Header */}
-      <div className="flex items-center justify-between text-sm text-[#94A3B8] px-1">
-        <span>
-          Showing <strong className="text-[#F1F5F9]">{totalElements}</strong> matching reports
-        </span>
-        {activeFiltersCount > 0 && (
-          <span className="text-xs text-[#8D82F9] font-medium">
-            {activeFiltersCount} active filter{activeFiltersCount > 1 ? 's' : ''}
-          </span>
-        )}
-      </div>
-
-      {/* Item Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="bg-[#121A2B] rounded-2xl p-4 border border-[#2B3850] animate-pulse space-y-3">
-              <div className="aspect-[16/10] bg-[#182338] rounded-xl"></div>
-              <div className="h-4 bg-[#182338] rounded w-3/4"></div>
-              <div className="h-3 bg-[#182338] rounded w-1/2"></div>
-            </div>
-          ))}
-        </div>
-      ) : items.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {items.map((item) => (
-            <ItemCard key={item.id} item={item} />
-          ))}
-        </div>
-      ) : (
+      {/* Results Area */}
+      {!hasActiveSearch ? (
         <EmptyState
-          title="No Matching Reports Found"
-          description="Try broadening your search keywords, clearing specific filters, or checking back later as new found items are logged."
-          actionText="Clear All Filters"
-          onAction={handleClearFilters}
+          icon={Search}
+          title="Start a search to view items"
+          description="Enter a keyword, city, category, or select Lost / Found above to search matching reports."
         />
-      )}
+      ) : (
+        <>
+          <div className="flex items-center justify-between text-sm text-[#64748B] px-1">
+            <span>
+              Showing <strong className="text-[#0F172A]">{totalElements}</strong> matching report{totalElements === 1 ? '' : 's'}
+            </span>
+            {activeFiltersCount > 0 && (
+              <span className="text-xs text-[#3B82F6] font-medium">
+                {activeFiltersCount} active filter{activeFiltersCount > 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
 
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 pt-6">
-          <button
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
-            disabled={page === 0}
-            className="px-4 py-2 bg-[#121A2B] border border-[#2B3850] rounded-xl text-sm font-semibold text-[#F1F5F9] hover:bg-[#182338] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 shadow-card cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" /> Previous
-          </button>
-          <span className="text-sm text-[#94A3B8] font-medium px-2">
-            Page {page + 1} of {totalPages}
-          </span>
-          <button
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-            disabled={page >= totalPages - 1}
-            className="px-4 py-2 bg-[#121A2B] border border-[#2B3850] rounded-xl text-sm font-semibold text-[#F1F5F9] hover:bg-[#182338] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 shadow-card cursor-pointer"
-          >
-            Next <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="bg-white rounded-lg p-4 border border-[#E2E8F0] animate-pulse space-y-3">
+                  <div className="aspect-[16/10] bg-[#F1F5F9] rounded-md" />
+                  <div className="h-4 bg-[#F1F5F9] rounded w-3/4" />
+                  <div className="h-3 bg-[#F1F5F9] rounded w-1/2" />
+                </div>
+              ))}
+            </div>
+          ) : items.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {items.map((item) => (
+                <ItemCard key={item.id} item={item} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No matching reports found"
+              description="Try broadening your keywords or clearing some filters."
+              actionText="Clear All Filters"
+              onAction={handleClearFilters}
+            />
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-3 pt-4">
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page === 0}
+                className="px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" /> Previous
+              </button>
+              <span className="text-sm text-[#64748B] px-2">
+                Page {page + 1} of {totalPages}
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page >= totalPages - 1}
+                className="px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-lg text-sm font-medium text-[#334155] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
+              >
+                Next <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

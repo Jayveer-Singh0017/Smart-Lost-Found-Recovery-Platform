@@ -13,8 +13,9 @@ import {
   ShieldCheck,
   CheckCircle2,
   Clock,
-  PlusCircle,
+  Plus,
   ArrowRight,
+  Search,
 } from 'lucide-react';
 
 export const UserDashboardPage: React.FC = () => {
@@ -47,134 +48,143 @@ export const UserDashboardPage: React.FC = () => {
   const pendingClaimsCount = myClaims.filter((c) => c.status === 'PENDING').length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 text-[#F1F5F9]">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#121A2B] via-[#182338] to-[#121A2B] rounded-3xl p-8 sm:p-10 border border-[#2B3850] shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <span className="text-xs font-bold text-[#8D82F9] uppercase tracking-widest">User Dashboard</span>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#F1F5F9]">
-            Welcome back, {user?.fullName}!
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-[#0F172A]">
+      {/* Header */}
+      <div className="bg-white rounded-lg p-6 border border-[#E2E8F0] shadow-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold text-[#3B82F6] uppercase tracking-wider">Dashboard</span>
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-0.5">
+            Welcome back, {user?.fullName}
           </h1>
-          <p className="text-sm text-[#94A3B8] max-w-xl">
-            Manage your reported belongings, inspect potential deterministic matches, and review ownership recovery claims.
+          <p className="text-sm text-[#64748B] mt-1">
+            Manage your reported items, inspect potential matches, and track ownership claims.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            to="/search"
+            className="px-3.5 py-2 bg-white hover:bg-[#F8FAFC] text-[#334155] border border-[#E2E8F0] font-medium text-sm rounded-lg transition-colors inline-flex items-center gap-1.5"
+          >
+            <Search className="w-4 h-4" />
+            <span>Search Items</span>
+          </Link>
           <Link
             to="/report-lost"
-            className="px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-semibold text-xs rounded-xl shadow-md transition flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-[#172554] hover:bg-[#1E3A8A] text-white font-medium text-sm rounded-lg transition-colors inline-flex items-center gap-1.5"
           >
-            <PlusCircle className="w-4 h-4" />
+            <Plus className="w-4 h-4" />
             <span>Report Lost</span>
           </Link>
           <Link
             to="/report-found"
-            className="px-4 py-2.5 bg-[#2DD4BF]/20 hover:bg-[#2DD4BF]/30 text-[#2DD4BF] border border-[#2DD4BF]/30 font-semibold text-xs rounded-xl shadow-md transition flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-[#3B82F6] hover:bg-[#2563EB] text-white font-medium text-sm rounded-lg transition-colors inline-flex items-center gap-1.5"
           >
-            <PlusCircle className="w-4 h-4" />
+            <Plus className="w-4 h-4" />
             <span>Report Found</span>
           </Link>
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="Total Reports Posted"
-          value={myReports.length}
-          icon={FileText}
-          subtitle="All-time listings"
-          iconColor="text-[#6D5EF7]"
-          iconBg="bg-[#6D5EF7]/15"
-        />
-        <StatCard
-          title="Active Open Listings"
-          value={openCount}
-          icon={Clock}
-          subtitle="Currently open for claims"
-          iconColor="text-[#38BDF8]"
-          iconBg="bg-[#38BDF8]/15"
-        />
-        <StatCard
-          title="Recovered / Resolved"
-          value={resolvedCount}
-          icon={CheckCircle2}
-          subtitle="Successful returns"
-          iconColor="text-[#2DD4BF]"
-          iconBg="bg-[#2DD4BF]/15"
-        />
-        <StatCard
-          title="Pending Claims"
-          value={pendingClaimsCount}
-          icon={ShieldCheck}
-          subtitle="Under evaluation"
-          iconColor="text-[#FBBF24]"
-          iconBg="bg-[#FBBF24]/15"
-        />
-      </div>
+      {/* Metrics Row (shown when user has activity) */}
+      {!loading && (myReports.length > 0 || myClaims.length > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <StatCard
+            title="Total Reports"
+            value={myReports.length}
+            icon={FileText}
+            subtitle="Reports you created"
+            iconColor="text-[#172554]"
+            iconBg="bg-[#F1F5F9] border border-[#E2E8F0]"
+          />
+          <StatCard
+            title="Active Listings"
+            value={openCount}
+            icon={Clock}
+            subtitle="Open or claim pending"
+            iconColor="text-[#3B82F6]"
+            iconBg="bg-blue-50 border border-blue-200"
+          />
+          <StatCard
+            title="Recovered"
+            value={resolvedCount}
+            icon={CheckCircle2}
+            subtitle="Resolved reports"
+            iconColor="text-emerald-600"
+            iconBg="bg-emerald-50 border border-emerald-200"
+          />
+          <StatCard
+            title="Pending Claims"
+            value={pendingClaimsCount}
+            icon={ShieldCheck}
+            subtitle="Awaiting review"
+            iconColor="text-amber-600"
+            iconBg="bg-amber-50 border border-amber-200"
+          />
+        </div>
+      )}
 
       {/* My Reports Section */}
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-[#F1F5F9]">My Belonging Reports</h2>
-            <p className="text-xs text-[#94A3B8] mt-0.5">Listings you have created</p>
+            <h2 className="text-lg font-semibold text-[#0F172A]">My Reports</h2>
+            <p className="text-xs text-[#64748B] mt-0.5">Lost and found items you have submitted</p>
           </div>
           <Link
             to="/report-lost"
-            className="text-xs font-semibold text-[#8D82F9] hover:text-[#A79FFB] transition flex items-center gap-1"
+            className="text-xs font-medium text-[#3B82F6] hover:text-[#2563EB] transition-colors flex items-center gap-1"
           >
-            Create new report <ArrowRight className="w-3.5 h-3.5" />
+            New report <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="bg-[#121A2B] rounded-2xl p-4 border border-[#2B3850] animate-pulse space-y-3">
-                <div className="aspect-[16/10] bg-[#182338] rounded-xl"></div>
-                <div className="h-4 bg-[#182338] rounded w-3/4"></div>
+              <div key={n} className="bg-white rounded-lg p-4 border border-[#E2E8F0] animate-pulse space-y-3">
+                <div className="aspect-[16/10] bg-[#F1F5F9] rounded-md" />
+                <div className="h-4 bg-[#F1F5F9] rounded w-3/4" />
               </div>
             ))}
           </div>
         ) : myReports.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {myReports.map((item) => (
               <ItemCard key={item.id} item={item} />
             ))}
           </div>
         ) : (
           <EmptyState
-            title="You haven't posted any items yet"
-            description="Report an item you lost or found to start receiving automated match recommendations."
+            title="No reports submitted yet"
+            description="Report a lost or found item to track it here and check for potential matches."
             actionText="Report Lost Item"
             actionLink="/report-lost"
           />
         )}
       </div>
 
-      {/* Recent Claims Overview Section */}
-      <div className="bg-[#121A2B] p-6 rounded-2xl border border-[#2B3850] shadow-card space-y-4">
-        <div className="flex items-center justify-between border-b border-[#2B3850] pb-4">
+      {/* Recent Claims Overview */}
+      <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-subtle space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
           <div>
-            <h3 className="text-base font-bold text-[#F1F5F9]">Recent Claims Activity</h3>
-            <p className="text-xs text-[#94A3B8]">Ownership claims you submitted on found items</p>
+            <h3 className="text-base font-semibold text-[#0F172A]">Recent Claims</h3>
+            <p className="text-xs text-[#64748B]">Ownership claims you submitted on found items</p>
           </div>
-          <Link to="/claims" className="text-xs font-semibold text-[#8D82F9] hover:text-[#A79FFB]">
+          <Link to="/claims" className="text-xs font-medium text-[#3B82F6] hover:text-[#2563EB]">
             View all claims →
           </Link>
         </div>
 
         {myClaims.length === 0 ? (
-          <p className="text-xs text-slate-500 py-4 text-center">No active claims on other items.</p>
+          <p className="text-sm text-[#64748B] py-6 text-center">No claims submitted yet.</p>
         ) : (
-          <div className="divide-y divide-[#2B3850]">
+          <div className="divide-y divide-[#E2E8F0]">
             {myClaims.map((claim) => (
-              <div key={claim.id} className="py-3 flex items-center justify-between text-xs">
-                <div>
-                  <span className="font-bold text-[#F1F5F9]">{claim.itemTitle}</span>
-                  <span className="text-[#94A3B8] ml-2">
+              <div key={claim.id} className="py-3 flex items-center justify-between gap-4 text-sm">
+                <div className="min-w-0">
+                  <span className="font-medium text-[#0F172A] truncate block">{claim.itemTitle}</span>
+                  <span className="text-xs text-[#64748B]">
                     Submitted {new Date(claim.createdAt).toLocaleDateString()}
                   </span>
                 </div>

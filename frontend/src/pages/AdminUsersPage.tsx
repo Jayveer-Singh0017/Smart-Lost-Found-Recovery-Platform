@@ -52,105 +52,103 @@ export const AdminUsersPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#F1F5F9]">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-[#0F172A]">
       <div>
         <Link
           to="/admin"
-          className="inline-flex items-center text-xs font-semibold text-[#94A3B8] hover:text-[#F1F5F9] transition gap-1 mb-2 cursor-pointer"
+          className="inline-flex items-center text-sm font-medium text-[#64748B] hover:text-[#0F172A] transition-colors gap-1.5 mb-2"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to admin dashboard
+          <ArrowLeft className="w-4 h-4" /> Back to Admin Dashboard
         </Link>
-        <h1 className="text-3xl font-extrabold text-[#F1F5F9] tracking-tight">User Account Directory</h1>
-        <p className="text-sm text-[#94A3B8] mt-1">Manage platform members, permission roles, and account statuses.</p>
+        <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">User Management</h1>
+        <p className="text-sm text-[#64748B] mt-1">Manage platform members, roles, and account statuses.</p>
       </div>
 
-      {/* Search Input */}
       <form onSubmit={handleSearchSubmit} className="max-w-md flex gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search by name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-[#182338] border border-[#2B3850] rounded-xl text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+            className="w-full h-10 pl-10 pr-3.5 text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6]"
           />
         </div>
         <button
           type="submit"
-          className="px-4 py-2 bg-[#6D5EF7] text-white font-semibold text-xs rounded-xl hover:bg-[#5B4CE6] transition cursor-pointer shadow-md shadow-[#6D5EF7]/25"
+          className="px-4 h-10 bg-[#172554] hover:bg-[#1E3A8A] text-white font-medium text-sm rounded-lg transition-colors cursor-pointer"
         >
           Search
         </button>
       </form>
 
-      {/* Users Table */}
       {loading ? (
         <div className="py-16 text-center">
-          <div className="w-8 h-8 border-4 border-[#2B3850] border-t-[#6D5EF7] rounded-full animate-spin mx-auto"></div>
+          <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#172554] rounded-full animate-spin mx-auto" />
         </div>
       ) : (
-        <div className="bg-[#121A2B] rounded-2xl border border-[#2B3850] shadow-card overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#E2E8F0] shadow-subtle overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#182338] border-b border-[#2B3850] text-[#94A3B8] font-bold uppercase tracking-wider">
+              <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-semibold uppercase tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-4">User</th>
-                  <th className="py-3.5 px-4">Contact</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 px-4">Account Status</th>
-                  <th className="py-3.5 px-4">Registered</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">User</th>
+                  <th className="py-3 px-4">Contact</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Registered</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B3850] text-[#F1F5F9]">
+              <tbody className="divide-y divide-[#E2E8F0] text-[#0F172A]">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-[#182338]/60 transition">
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-[#F1F5F9]">{u.fullName}</div>
-                      <div className="text-[11px] text-slate-500">{u.email}</div>
+                  <tr key={u.id} className="hover:bg-[#F8FAFC] transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="font-semibold text-[#0F172A]">{u.fullName}</div>
+                      <div className="text-[11px] text-[#64748B]">{u.email}</div>
                     </td>
-                    <td className="py-3.5 px-4 text-[#94A3B8]">{u.phoneNumber || 'N/A'}</td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4 text-[#64748B]">{u.phoneNumber || 'N/A'}</td>
+                    <td className="py-3 px-4">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium ${
                           u.role === 'ROLE_ADMIN'
-                            ? 'bg-[#FBBF24]/20 text-[#FBBF24] border border-[#FBBF24]/30'
-                            : 'bg-[#182338] text-[#94A3B8] border border-[#2B3850]'
+                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                            : 'bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0]'
                         }`}
                       >
-                        {u.role === 'ROLE_ADMIN' && <Shield className="w-3 h-3 text-[#FBBF24]" />}
+                        {u.role === 'ROLE_ADMIN' && <Shield className="w-3 h-3" />}
                         {u.role}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full font-bold ${
+                        className={`px-2 py-0.5 rounded-md font-medium ${
                           u.enabled
-                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                            : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
                         }`}
                       >
                         {u.enabled ? 'ACTIVE' : 'DISABLED'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-500">
+                    <td className="py-3 px-4 text-[#64748B]">
                       {new Date(u.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="py-3.5 px-4 text-right space-x-2">
+                    <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
                       <button
                         onClick={() => handleToggleRole(u)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-[#8D82F9] bg-[#6D5EF7]/15 hover:bg-[#6D5EF7]/25 border border-[#6D5EF7]/30 rounded-lg transition cursor-pointer"
+                        className="px-2.5 py-1 text-[11px] font-medium text-[#172554] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#E2E8F0] rounded-md transition-colors cursor-pointer"
                       >
                         {u.role === 'ROLE_ADMIN' ? 'Demote to User' : 'Promote to Admin'}
                       </button>
 
                       <button
                         onClick={() => handleToggleStatus(u.id)}
-                        className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition cursor-pointer ${
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
                           u.enabled
-                            ? 'text-rose-300 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30'
-                            : 'text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30'
+                            ? 'text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200'
+                            : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200'
                         }`}
                       >
                         {u.enabled ? 'Disable' : 'Enable'}

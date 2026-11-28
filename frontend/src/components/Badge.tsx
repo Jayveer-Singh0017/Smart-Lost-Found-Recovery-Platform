@@ -8,20 +8,20 @@ interface BadgeProps {
 }
 
 export const Badge: React.FC<BadgeProps> = ({ type, status, size = 'md' }) => {
-  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs font-semibold';
+  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs';
 
   if (type) {
     if (type === 'LOST') {
       return (
-        <span className={`inline-flex items-center rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold tracking-wide ${sizeClasses}`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mr-1.5 animate-pulse"></span>
+        <span className={`inline-flex items-center rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-semibold tracking-wide ${sizeClasses}`}>
+          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5" />
           LOST
         </span>
       );
     }
     return (
-      <span className={`inline-flex items-center rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30 font-semibold tracking-wide ${sizeClasses}`}>
-        <span className="w-1.5 h-1.5 rounded-full bg-teal-400 mr-1.5"></span>
+      <span className={`inline-flex items-center rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold tracking-wide ${sizeClasses}`}>
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5" />
         FOUND
       </span>
     );
@@ -31,49 +31,49 @@ export const Badge: React.FC<BadgeProps> = ({ type, status, size = 'md' }) => {
     switch (status) {
       case 'OPEN':
         return (
-          <span className={`inline-flex items-center rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-medium ${sizeClasses}`}>
             OPEN
           </span>
         );
       case 'CLAIM_PENDING':
         return (
-          <span className={`inline-flex items-center rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-medium ${sizeClasses}`}>
             CLAIM PENDING
           </span>
         );
       case 'RESOLVED':
         return (
-          <span className={`inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium ${sizeClasses}`}>
-            RESOLVED / RECOVERED
+          <span className={`inline-flex items-center rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium ${sizeClasses}`}>
+            RESOLVED
           </span>
         );
       case 'WITHDRAWN':
         return (
-          <span className={`inline-flex items-center rounded-full bg-slate-700/40 text-slate-400 border border-slate-600/40 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-slate-100 text-slate-600 border border-slate-200 font-medium ${sizeClasses}`}>
             WITHDRAWN
           </span>
         );
       case 'PENDING':
         return (
-          <span className={`inline-flex items-center rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-medium ${sizeClasses}`}>
             PENDING REVIEW
           </span>
         );
       case 'APPROVED':
         return (
-          <span className={`inline-flex items-center rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium ${sizeClasses}`}>
             APPROVED
           </span>
         );
       case 'REJECTED':
         return (
-          <span className={`inline-flex items-center rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-medium ${sizeClasses}`}>
             REJECTED
           </span>
         );
       default:
         return (
-          <span className={`inline-flex items-center rounded-full bg-slate-800 text-slate-300 border border-[#2B3850] font-medium ${sizeClasses}`}>
+          <span className={`inline-flex items-center rounded-md bg-slate-100 text-slate-700 border border-[#E2E8F0] font-medium ${sizeClasses}`}>
             {status}
           </span>
         );

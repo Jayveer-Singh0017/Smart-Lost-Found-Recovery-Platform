@@ -65,12 +65,11 @@ export const ReportLostPage: React.FC = () => {
 
       const createdItem = await itemService.createReport(payload);
 
-      // If photo was selected, upload it
       if (selectedFile) {
         try {
           await itemService.uploadImage(createdItem.id, selectedFile);
         } catch {
-          // non blocking
+          // non-blocking
         }
       }
 
@@ -83,147 +82,137 @@ export const ReportLostPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 text-[#F1F5F9]">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5 text-[#0F172A]">
       <Link
-        to="/search"
-        className="inline-flex items-center text-xs font-semibold text-[#94A3B8] hover:text-[#F1F5F9] transition gap-1 cursor-pointer"
+        to="/dashboard"
+        className="inline-flex items-center text-sm font-medium text-[#64748B] hover:text-[#0F172A] transition-colors gap-1.5"
       >
-        <ArrowLeft className="w-4 h-4" /> Cancel and return
+        <ArrowLeft className="w-4 h-4" /> Back to Dashboard
       </Link>
 
-      <div className="bg-[#121A2B] p-8 sm:p-10 rounded-2xl border border-[#2B3850] shadow-card">
-        <div className="mb-8 pb-6 border-b border-[#2B3850]">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold mb-2">
-            <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-            Lost Item Registration
-          </div>
-          <h1 className="text-2xl font-extrabold text-[#F1F5F9] tracking-tight">Report a Lost Belonging</h1>
-          <p className="text-xs text-[#94A3B8] mt-1">
-            Provide descriptive details to enable our deterministic matching algorithm to find candidate items.
+      <div className="bg-white p-6 sm:p-8 rounded-lg border border-[#E2E8F0] shadow-subtle">
+        <div className="mb-6 pb-5 border-b border-[#E2E8F0]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold mb-2">
+            Lost Item Report
+          </span>
+          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">Report a Lost Item</h1>
+          <p className="text-sm text-[#64748B] mt-1">
+            Provide clear details so SmartRecovery can match your report with found items.
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium flex items-center gap-2">
+          <div className="mb-5 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Item Title */}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
-            <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
+            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
               Item Title *
             </label>
             <input
               type="text"
-              placeholder="e.g. Midnight Black iPhone 15 Pro in Dark Green Silicone Case"
+              placeholder="e.g. Midnight Black iPhone 15 Pro in Dark Green Case"
               {...register('title')}
-              className="w-full px-3.5 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+              className="saas-input"
             />
-            {errors.title && <p className="mt-1 text-xs text-rose-400">{errors.title.message}</p>}
+            {errors.title && <p className="mt-1 text-xs text-rose-600">{errors.title.message}</p>}
           </div>
 
-          {/* Category & Incident Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
+              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
                 Category *
               </label>
-              <select
-                {...register('categoryId')}
-                className="w-full px-3.5 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] text-[#F1F5F9]"
-              >
-                <option value="" className="bg-[#182338]">Select Category...</option>
+              <select {...register('categoryId')} className="saas-input">
+                <option value="">Select category...</option>
                 {categories.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[#182338]">
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
               </select>
-              {errors.categoryId && <p className="mt-1 text-xs text-rose-400">{errors.categoryId.message}</p>}
+              {errors.categoryId && <p className="mt-1 text-xs text-rose-600">{errors.categoryId.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
+              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
                 Incident Date *
               </label>
               <input
                 type="date"
                 max={new Date().toISOString().split('T')[0]}
                 {...register('incidentDate')}
-                className="w-full px-3.5 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] text-[#F1F5F9]"
+                className="saas-input"
               />
-              {errors.incidentDate && <p className="mt-1 text-xs text-rose-400">{errors.incidentDate.message}</p>}
+              {errors.incidentDate && <p className="mt-1 text-xs text-rose-600">{errors.incidentDate.message}</p>}
             </div>
           </div>
 
-          {/* City & Location Address */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
-                City / Municipality *
+              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                City *
               </label>
               <input
                 type="text"
                 placeholder="e.g. Seattle"
                 {...register('city')}
-                className="w-full px-3.5 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                className="saas-input"
               />
-              {errors.city && <p className="mt-1 text-xs text-rose-400">{errors.city.message}</p>}
+              {errors.city && <p className="mt-1 text-xs text-rose-600">{errors.city.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
-                Approximate Location / Landmark *
+              <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                Approximate Location *
               </label>
               <input
                 type="text"
                 placeholder="e.g. Westlake Station, near platform 2"
                 {...register('locationAddress')}
-                className="w-full px-3.5 py-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                className="saas-input"
               />
-              {errors.locationAddress && <p className="mt-1 text-xs text-rose-400">{errors.locationAddress.message}</p>}
+              {errors.locationAddress && <p className="mt-1 text-xs text-rose-600">{errors.locationAddress.message}</p>}
             </div>
           </div>
 
-          {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
-              Comprehensive Description *
+            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+              Description *
             </label>
             <textarea
               rows={4}
-              placeholder="Provide color, brand, model, packaging, contents, or circumstances of losing it..."
+              placeholder="Provide color, brand, model, contents, or circumstances of losing it..."
               {...register('description')}
-              className="w-full p-3.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+              className="saas-input"
             />
-            {errors.description && <p className="mt-1 text-xs text-rose-400">{errors.description.message}</p>}
+            {errors.description && <p className="mt-1 text-xs text-rose-600">{errors.description.message}</p>}
           </div>
 
-          {/* Distinguishing Characteristics */}
           <div>
-            <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
-              Distinguishing Characteristics (Optional)
+            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+              Distinguishing Characteristics <span className="text-[#64748B] font-normal">(optional)</span>
             </label>
             <textarea
               rows={2}
-              placeholder="Specific scratches, stickers, engravings, wallpaper, or markings that uniquely identify it..."
+              placeholder="Specific scratches, stickers, engravings, or markings..."
               {...register('distinguishingCharacteristics')}
-              className="w-full p-3.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+              className="saas-input"
             />
           </div>
 
-          {/* Optional Photo Attachment */}
           <div>
-            <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1.5">
-              Item Photo Attachment (Optional)
+            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+              Item Photo <span className="text-[#64748B] font-normal">(optional)</span>
             </label>
             <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 px-4 py-3 bg-[#182338] border border-dashed border-[#2B3850] hover:border-[#6D5EF7] rounded-xl cursor-pointer text-xs font-semibold text-[#F1F5F9] transition">
-                <Upload className="w-4 h-4 text-[#6D5EF7]" />
-                <span>{selectedFile ? selectedFile.name : 'Choose Image File (JPG, PNG, WebP)'}</span>
+              <label className="flex items-center gap-2 px-4 py-2.5 bg-[#F8FAFC] border border-dashed border-[#CBD5E1] hover:border-[#3B82F6] rounded-lg cursor-pointer text-xs font-medium text-[#334155] transition-colors">
+                <Upload className="w-4 h-4 text-[#3B82F6]" />
+                <span>{selectedFile ? selectedFile.name : 'Choose image (JPG, PNG, WebP)'}</span>
                 <input
                   type="file"
                   accept="image/png, image/jpeg, image/webp"
@@ -232,25 +221,24 @@ export const ReportLostPage: React.FC = () => {
                 />
               </label>
               {filePreview && (
-                <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#2B3850]">
+                <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#E2E8F0]">
                   <img src={filePreview} alt="Preview" className="w-full h-full object-cover" />
                 </div>
               )}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#2B3850] flex items-center justify-between">
-            <span className="text-xs text-[#94A3B8]">All reports are stored securely in MySQL.</span>
+          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end">
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-3 bg-[#6D5EF7] hover:bg-[#5B4CE6] text-white font-semibold rounded-xl text-sm transition shadow-md shadow-[#6D5EF7]/25 flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2.5 bg-[#172554] hover:bg-[#1E3A8A] text-white font-medium rounded-lg text-sm transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>Publish Report &amp; Search Matches</span>
+                  <span>Submit Report &amp; Find Matches</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

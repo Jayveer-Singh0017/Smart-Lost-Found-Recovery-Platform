@@ -1,281 +1,224 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
-  Search,
-  Sparkles,
-  ShieldCheck,
   ArrowRight,
-  MapPin,
-  Lock,
+  FileText,
+  Sparkles,
+  CheckCircle2,
+  ShieldCheck,
+  FolderKanban,
+  SearchCheck,
+  ClipboardList,
+  Smile,
 } from 'lucide-react';
-import { itemService } from '../services/itemService';
-import { categoryService } from '../services/categoryService';
-import { ItemSummaryResponse, CategoryDto } from '../types';
-import { ItemCard } from '../components/ItemCard';
 
 export const LandingPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [keyword, setKeyword] = useState('');
-  const [city, setCity] = useState('');
-  const [categoryId, setCategoryId] = useState('');
-  const [recentItems, setRecentItems] = useState<ItemSummaryResponse[]>([]);
-  const [categories, setCategories] = useState<CategoryDto[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [items, cats] = await Promise.all([
-          itemService.getRecentItems(),
-          categoryService.getActiveCategories(),
-        ]);
-        setRecentItems(items);
-        setCategories(cats);
-      } catch {
-        // Fallback gracefully
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const steps = [
+    {
+      number: '01',
+      title: 'Report an Item',
+      description: 'Submit details about your lost or found belongings.',
+      icon: FileText,
+    },
+    {
+      number: '02',
+      title: 'Smart Matching',
+      description: 'The system helps identify potential matches using item descriptions, dates, and locations.',
+      icon: Sparkles,
+    },
+    {
+      number: '03',
+      title: 'Recover Your Belongings',
+      description: 'Connect with the relevant person and complete the recovery process.',
+      icon: CheckCircle2,
+    },
+  ];
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (keyword.trim()) params.append('keyword', keyword.trim());
-    if (city.trim()) params.append('city', city.trim());
-    if (categoryId) params.append('categoryId', categoryId);
-    navigate(`/search?${params.toString()}`);
-  };
+  const benefits = [
+    {
+      title: 'Easy Lost & Found Reporting',
+      description: 'Submit structured reports with category, location, date, and photos in under a minute.',
+      icon: ClipboardList,
+    },
+    {
+      title: 'Smart Item Matching',
+      description: 'Automatically compares descriptions, categories, dates, and locations to surface likely matches.',
+      icon: SearchCheck,
+    },
+    {
+      title: 'Organized Item Management',
+      description: 'Track all your open, pending, and resolved reports from a single clean dashboard.',
+      icon: FolderKanban,
+    },
+    {
+      title: 'Secure Claim Verification',
+      description: 'Verify ownership with proof descriptions and private identifiers before approving handoff.',
+      icon: ShieldCheck,
+    },
+    {
+      title: 'User-Friendly Experience',
+      description: 'Clear workflows and real-time notifications keep every step transparent and straightforward.',
+      icon: Smile,
+    },
+  ];
 
   return (
-    <div className="space-y-24 pb-16 bg-[#0B1020] text-[#F1F5F9]">
+    <div className="bg-[#F8FAFC] text-[#0F172A]">
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-12 pb-20 md:pt-24 md:pb-32 bg-gradient-to-b from-[#121A2B] via-[#0B1020] to-[#0B1020] border-b border-[#2B3850]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#6D5EF7]/15 border border-[#6D5EF7]/30 text-[#8D82F9] text-xs font-semibold mb-6 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-[#6D5EF7]" />
-            <span>Deterministic Multi-Factor Recovery Engine</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#F1F5F9] tracking-tight max-w-4xl mx-auto leading-tight md:leading-[1.15]">
-            Lost Something Valuable?{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6D5EF7] via-[#8D82F9] to-[#2DD4BF]">
-              Recover It With Proof.
-            </span>
-          </h1>
-
-          <p className="mt-6 text-base sm:text-lg text-[#94A3B8] max-w-2xl mx-auto leading-relaxed">
-            A secure lost and found platform matching lost belongings with found reports through deterministic keyword similarity, date proximity, and verified ownership claims.
-          </p>
-
-          {/* Quick Search Entry Box */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="mt-10 max-w-4xl mx-auto bg-[#121A2B] p-3 rounded-2xl shadow-2xl border border-[#2B3850] grid grid-cols-1 md:grid-cols-12 gap-3 text-left"
-          >
-            <div className="md:col-span-5 relative flex items-center">
-              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="What did you lose or find? (e.g. iPhone, wallet)"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 bg-[#182338] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] border border-[#2B3850]"
-              />
-            </div>
-
-            <div className="md:col-span-3 relative flex items-center">
-              <MapPin className="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="City or area (e.g. Seattle)"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 bg-[#182338] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] border border-[#2B3850]"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full py-3 px-3 bg-[#182338] rounded-xl text-sm text-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] border border-[#2B3850]"
-              >
-                <option value="">All Categories</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[#182338] text-[#F1F5F9]">
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="md:col-span-2">
-              <button
-                type="submit"
-                className="w-full h-full py-3 px-4 bg-[#6D5EF7] hover:bg-[#5B4CE6] text-white font-semibold rounded-xl transition shadow-md shadow-[#6D5EF7]/25 text-sm flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Search</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </form>
-
-          {/* Quick Action Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm font-semibold">
-            <Link
-              to="/report-lost"
-              className="px-6 py-3 rounded-xl text-rose-300 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 transition shadow-sm"
-            >
-              Report a Lost Belonging
-            </Link>
-            <Link
-              to="/report-found"
-              className="px-6 py-3 rounded-xl text-[#2DD4BF] bg-[#2DD4BF]/15 hover:bg-[#2DD4BF]/25 border border-[#2DD4BF]/30 transition shadow-sm"
-            >
-              Report a Found Item
-            </Link>
-            <Link
-              to="/search"
-              className="px-6 py-3 rounded-xl text-[#F1F5F9] bg-[#182338] hover:bg-[#1F2C45] border border-[#2B3850] transition shadow-sm"
-            >
-              Browse All Listings
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust & Architecture Features */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-xs uppercase font-bold tracking-widest text-[#6D5EF7] mb-2">
-            Why Smart Lost &amp; Found
-          </h2>
-          <h3 className="text-3xl font-extrabold text-[#F1F5F9] tracking-tight">
-            Engineered for Security, Privacy, and Accuracy
-          </h3>
-          <p className="mt-3 text-[#94A3B8] text-sm leading-relaxed">
-            Unlike informal social forums, our platform features verified proof protocols, deterministic matching algorithms, and automated audit trails.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-[#121A2B] p-8 rounded-2xl border border-[#2B3850] shadow-card hover:border-[#6D5EF7]/50 transition duration-200">
-            <div className="w-12 h-12 rounded-xl bg-[#6D5EF7]/15 border border-[#6D5EF7]/30 text-[#6D5EF7] flex items-center justify-center mb-5">
-              <Sparkles className="w-6 h-6 stroke-[2]" />
-            </div>
-            <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Deterministic Match Engine</h4>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Calculates objective similarity scores (0-100) across category compatibility, token-level text overlap, date proximity, and city coordinates.
-            </p>
-          </div>
-
-          <div className="bg-[#121A2B] p-8 rounded-2xl border border-[#2B3850] shadow-card hover:border-[#2DD4BF]/50 transition duration-200">
-            <div className="w-12 h-12 rounded-xl bg-[#2DD4BF]/15 border border-[#2DD4BF]/30 text-[#2DD4BF] flex items-center justify-center mb-5">
-              <ShieldCheck className="w-6 h-6 stroke-[2]" />
-            </div>
-            <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Verified Claim Protocol</h4>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Prevents fraudulent pickups. Claimants must provide secret identifiers and proof description before the owner or moderator approves handoff.
-            </p>
-          </div>
-
-          <div className="bg-[#121A2B] p-8 rounded-2xl border border-[#2B3850] shadow-card hover:border-[#6D5EF7]/50 transition duration-200">
-            <div className="w-12 h-12 rounded-xl bg-[#6D5EF7]/15 border border-[#6D5EF7]/30 text-[#8D82F9] flex items-center justify-center mb-5">
-              <Lock className="w-6 h-6 stroke-[2]" />
-            </div>
-            <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Zero Public Contact Exposure</h4>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Personal emails and phone numbers are never exposed on public listing cards. Communication is shielded until a valid claim is approved.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="bg-[#121A2B] text-white py-20 border-y border-[#2B3850]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-bold text-[#6D5EF7] tracking-widest uppercase">Simple 4-Step Recovery</span>
-            <h2 className="text-3xl font-extrabold tracking-tight mt-1 text-[#F1F5F9]">How The Platform Works</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="relative p-6 rounded-2xl bg-[#182338] border border-[#2B3850]">
-              <div className="text-4xl font-extrabold text-[#6D5EF7]/30 mb-3">01</div>
-              <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Report the Belonging</h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Post detailed lost or found information with location, incident date, category, and optional photos.
-              </p>
-            </div>
-
-            <div className="relative p-6 rounded-2xl bg-[#182338] border border-[#2B3850]">
-              <div className="text-4xl font-extrabold text-[#6D5EF7]/30 mb-3">02</div>
-              <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Automated Matching</h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Our algorithm scores candidates and alerts users when high-confidence matches are discovered.
-              </p>
-            </div>
-
-            <div className="relative p-6 rounded-2xl bg-[#182338] border border-[#2B3850]">
-              <div className="text-4xl font-extrabold text-[#6D5EF7]/30 mb-3">03</div>
-              <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Submit Ownership Claim</h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                The true owner submits private verification details (serials, engravings, wallpapers) that only they know.
-              </p>
-            </div>
-
-            <div className="relative p-6 rounded-2xl bg-[#182338] border border-[#2B3850]">
-              <div className="text-4xl font-extrabold text-[#6D5EF7]/30 mb-3">04</div>
-              <h4 className="text-lg font-bold text-[#F1F5F9] mb-2">Verified Handoff</h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Upon owner approval, the item transitions to Resolved, and direct contact details are securely shared.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Recently Reported Items Showcase */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-2xl font-extrabold text-[#F1F5F9] tracking-tight">Recently Reported Belongings</h2>
-            <p className="text-xs text-[#94A3B8] mt-1">Live listings from the MySQL database</p>
-          </div>
-          <Link
-            to="/search"
-            className="text-sm font-semibold text-[#6D5EF7] hover:text-[#8D82F9] flex items-center gap-1 transition"
-          >
-            View all listings <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="bg-[#121A2B] rounded-2xl p-4 border border-[#2B3850] animate-pulse space-y-3">
-                <div className="aspect-[16/10] bg-[#182338] rounded-xl"></div>
-                <div className="h-4 bg-[#182338] rounded w-3/4"></div>
-                <div className="h-3 bg-[#182338] rounded w-1/2"></div>
+      <section className="bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Copy */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] text-xs font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
+                <span>SmartRecovery</span>
               </div>
-            ))}
+
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0F172A] tracking-tight leading-[1.15]">
+                Lost Something? Let&apos;s Help You Find It.
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#64748B] leading-relaxed max-w-2xl">
+                SmartRecovery is a centralized lost and found platform that helps people report missing belongings, discover matching found items, and connect with their rightful owners through a simple and organized recovery process.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/report-lost"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#172554] hover:bg-[#1E3A8A] rounded-lg transition-colors shadow-subtle"
+                >
+                  <span>Report Lost Item</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to={isAuthenticated ? '/dashboard' : '/register'}
+                  className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-[#334155] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-lg transition-colors"
+                >
+                  {isAuthenticated ? 'Go to Dashboard' : 'Get Started'}
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Visual: Clean Recovery Process Diagram */}
+            <div className="lg:col-span-5">
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-6 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    Recovery Workflow
+                  </span>
+                  <span className="text-xs font-medium text-[#3B82F6]">3-Step Process</span>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 flex items-start gap-3.5">
+                    <div className="w-8 h-8 rounded-md bg-[#172554] text-white flex items-center justify-center flex-shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#0F172A]">1. Submit Report</div>
+                      <p className="text-xs text-[#64748B] mt-0.5">
+                        Log item category, description, date, and location.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 flex items-start gap-3.5">
+                    <div className="w-8 h-8 rounded-md bg-[#3B82F6] text-white flex items-center justify-center flex-shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#0F172A]">2. Automated Matching</div>
+                      <p className="text-xs text-[#64748B] mt-0.5">
+                        System scores potential lost &amp; found pairs objectively.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 flex items-start gap-3.5">
+                    <div className="w-8 h-8 rounded-md bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                      <ShieldCheck className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#0F172A]">3. Verified Handoff</div>
+                      <p className="text-xs text-[#64748B] mt-0.5">
+                        Confirm ownership proof and resolve the recovery claim.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        ) : recentItems.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {recentItems.map((item) => (
-              <ItemCard key={item.id} item={item} />
-            ))}
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="max-w-2xl mb-10">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#3B82F6] mb-2">
+            How It Works
+          </h2>
+          <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
+            A clear, organized path from loss to recovery
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {steps.map((step) => {
+            const Icon = step.icon;
+            return (
+              <div
+                key={step.number}
+                className="bg-white p-6 rounded-lg border border-[#E2E8F0] shadow-subtle hover:border-[#CBD5E1] transition-colors"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#172554] flex items-center justify-center">
+                    <Icon className="w-5 h-5 stroke-[1.8]" />
+                  </div>
+                  <span className="text-xs font-semibold text-[#64748B]">{step.number}</span>
+                </div>
+                <h4 className="text-base font-semibold text-[#0F172A] mb-1.5">{step.title}</h4>
+                <p className="text-sm text-[#64748B] leading-relaxed">{step.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Key Benefits */}
+      <section className="bg-white border-t border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+          <div className="max-w-2xl mb-10">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#3B82F6] mb-2">
+              Key Benefits
+            </h2>
+            <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
+              Built for reliable and secure item recovery
+            </h3>
           </div>
-        ) : (
-          <div className="p-12 text-center bg-[#121A2B] rounded-2xl border border-[#2B3850]">
-            <p className="text-[#94A3B8] text-sm">No items reported yet. Be the first to report!</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {benefits.map((benefit) => {
+              const Icon = benefit.icon;
+              return (
+                <div
+                  key={benefit.title}
+                  className="p-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/60 hover:bg-white hover:border-[#CBD5E1] transition-colors"
+                >
+                  <div className="w-9 h-9 rounded-md bg-white border border-[#E2E8F0] text-[#172554] flex items-center justify-center mb-3.5">
+                    <Icon className="w-4 h-4 stroke-[2]" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-[#0F172A] mb-1">{benefit.title}</h4>
+                  <p className="text-xs text-[#64748B] leading-relaxed">{benefit.description}</p>
+                </div>
+              );
+            })}
           </div>
-        )}
+        </div>
       </section>
     </div>
   );

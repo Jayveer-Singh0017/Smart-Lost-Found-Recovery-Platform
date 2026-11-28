@@ -34,9 +34,9 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="flex flex-col min-h-screen bg-[#0B1020] text-[#F1F5F9]">
+        <div className="flex flex-col min-h-screen bg-[#F8FAFC] text-[#0F172A]">
           <Navbar />
-          <main className="flex-1 bg-[#0B1020]">
+          <main className="flex-1 bg-[#F8FAFC]">
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<LandingPage />} />

@@ -27,7 +27,6 @@ export const PotentialMatchesPage: React.FC = () => {
   const [matches, setMatches] = useState<MatchResultDto[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Claim modal on a candidate
   const [selectedCandidate, setSelectedCandidate] = useState<MatchResultDto | null>(null);
   const [claimModalOpen, setClaimModalOpen] = useState(false);
   const [proofDescription, setProofDescription] = useState('');
@@ -96,110 +95,102 @@ export const PotentialMatchesPage: React.FC = () => {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-[#2DD4BF] bg-[#2DD4BF]/15 border-[#2DD4BF]/30';
-    if (score >= 60) return 'text-[#8D82F9] bg-[#6D5EF7]/15 border-[#6D5EF7]/30';
-    return 'text-amber-400 bg-amber-500/15 border-amber-500/30';
+    if (score >= 80) return 'text-emerald-700 bg-emerald-50 border-emerald-200';
+    if (score >= 60) return 'text-blue-700 bg-blue-50 border-blue-200';
+    return 'text-amber-700 bg-amber-50 border-amber-200';
   };
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-20 text-center text-[#F1F5F9]">
-        <div className="w-12 h-12 border-4 border-[#2B3850] border-t-[#6D5EF7] rounded-full animate-spin mx-auto"></div>
-        <h3 className="text-base font-bold mt-4">Running Deterministic Matching Engine...</h3>
-        <p className="text-xs text-[#94A3B8] mt-1">Comparing categories, keywords, coordinates, and dates.</p>
+      <div className="max-w-5xl mx-auto px-4 py-20 text-center text-[#0F172A]">
+        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#172554] rounded-full animate-spin mx-auto" />
+        <h3 className="text-base font-semibold mt-4">Finding potential matches...</h3>
+        <p className="text-xs text-[#64748B] mt-1">Comparing categories, descriptions, locations, and dates.</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#F1F5F9]">
-      {/* Back button */}
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-[#0F172A]">
       <Link
         to={sourceItem ? `/items/${sourceItem.id}` : '/search'}
-        className="inline-flex items-center text-xs font-semibold text-[#94A3B8] hover:text-[#F1F5F9] transition gap-1 cursor-pointer"
+        className="inline-flex items-center text-sm font-medium text-[#64748B] hover:text-[#0F172A] transition-colors gap-1.5"
       >
         <ArrowLeft className="w-4 h-4" /> Back to item details
       </Link>
 
       {/* Source Item Context Banner */}
       {sourceItem && (
-        <div className="bg-[#121A2B] p-6 rounded-2xl border border-[#2B3850] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Badge type={sourceItem.type} size="sm" />
-              <span className="text-xs font-bold text-[#8D82F9] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[#3B82F6] uppercase tracking-wider">
                 {sourceItem.categoryName}
               </span>
             </div>
-            <h2 className="text-xl font-extrabold text-[#F1F5F9]">{sourceItem.title}</h2>
-            <div className="flex items-center gap-3 text-xs text-[#94A3B8]">
+            <h2 className="text-lg font-bold text-[#0F172A]">{sourceItem.title}</h2>
+            <div className="flex items-center gap-3 text-xs text-[#64748B]">
               <span>{sourceItem.city} • {sourceItem.locationAddress}</span>
               <span>•</span>
               <span>Incident: {sourceItem.incidentDate}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#182338] text-[#94A3B8] border border-[#2B3850]">
-              Searching opposite {sourceItem.type === 'LOST' ? 'FOUND' : 'LOST'} listings
-            </span>
-          </div>
+          <span className="text-xs font-medium px-3 py-1.5 rounded-md bg-[#F8FAFC] text-[#334155] border border-[#E2E8F0]">
+            Comparing against {sourceItem.type === 'LOST' ? 'FOUND' : 'LOST'} reports
+          </span>
         </div>
       )}
 
       {/* Results Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#6D5EF7]" />
-            <h1 className="text-2xl font-extrabold text-[#F1F5F9] tracking-tight">
-              Potential Matches ({matches.length})
-            </h1>
-          </div>
-          <p className="text-xs text-[#94A3B8] mt-1">
-            Ranked by multi-factor deterministic scoring (0 - 100)
-          </p>
+      <div>
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-[#3B82F6]" />
+          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+            Potential Matches ({matches.length})
+          </h1>
         </div>
+        <p className="text-xs text-[#64748B] mt-1">
+          Ranked by multi-factor similarity score (0 – 100)
+        </p>
       </div>
 
-      {/* Disclaimers */}
-      <div className="p-4 rounded-xl bg-[#6D5EF7]/10 border border-[#6D5EF7]/30 text-[#8D82F9] text-xs flex items-start gap-2.5">
-        <ShieldCheck className="w-4 h-4 text-[#6D5EF7] mt-0.5 flex-shrink-0" />
+      {/* Verification Notice */}
+      <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200 text-[#334155] text-xs flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#3B82F6] mt-0.5 flex-shrink-0" />
         <div>
-          <strong className="text-[#F1F5F9]">Verification Notice:</strong> Algorithmic scores calculate mathematical text and coordinate proximity.
-          They do not prove ownership. Formal claim submission and human verification are required before recovery is granted.
+          <strong className="text-[#0F172A]">Verification Notice:</strong> Match scores indicate similarity across category, keywords, location, and date. Formal claim submission and verification are required before recovery.
         </div>
       </div>
 
       {/* Candidate Matches List */}
       {matches.length === 0 ? (
-        <div className="bg-[#121A2B] p-12 rounded-2xl border border-[#2B3850] text-center space-y-3">
-          <Sparkles className="w-10 h-10 text-slate-500 mx-auto opacity-70" />
-          <h3 className="text-lg font-bold text-[#F1F5F9]">No High-Confidence Matches Found Yet</h3>
-          <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
-            Our background matching engine will automatically generate an in-app alert when a new compatible listing is posted by another user.
+        <div className="bg-white p-10 rounded-lg border border-[#E2E8F0] text-center space-y-3">
+          <Sparkles className="w-9 h-9 text-[#64748B] mx-auto opacity-50" />
+          <h3 className="text-base font-semibold text-[#0F172A]">No Matches Found Yet</h3>
+          <p className="text-xs text-[#64748B] max-w-md mx-auto">
+            You will receive an in-app notification when a compatible item is reported.
           </p>
           <div className="pt-2">
             <Link
               to="/search"
-              className="inline-flex px-4 py-2 text-xs font-semibold text-[#8D82F9] bg-[#6D5EF7]/15 hover:bg-[#6D5EF7]/25 border border-[#6D5EF7]/30 rounded-xl transition"
+              className="inline-flex px-4 py-2 text-xs font-medium text-[#172554] bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded-lg transition-colors"
             >
-              Browse all items manually
+              Search items manually
             </Link>
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {matches.map((match, idx) => (
             <div
               key={match.matchedItem.id}
-              className="bg-[#121A2B] rounded-2xl border border-[#2B3850] shadow-card hover:border-[#6D5EF7]/40 transition duration-200 p-6 space-y-5"
+              className="bg-white rounded-lg border border-[#E2E8F0] shadow-subtle hover:border-[#CBD5E1] transition-colors p-5 space-y-4"
             >
-              {/* Header: Score + Candidate Title */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  {/* Photo or placeholder */}
-                  <div className="w-20 h-20 rounded-xl bg-[#182338] overflow-hidden flex-shrink-0 border border-[#2B3850]">
+                  <div className="w-16 h-16 rounded-lg bg-[#F8FAFC] overflow-hidden flex-shrink-0 border border-[#E2E8F0]">
                     {match.matchedItem.primaryImageUrl ? (
                       <img
                         src={match.matchedItem.primaryImageUrl}
@@ -207,129 +198,127 @@ export const PotentialMatchesPage: React.FC = () => {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-500">
-                        <FileCheck2 className="w-6 h-6 stroke-[1.5]" />
+                      <div className="w-full h-full flex items-center justify-center text-[#64748B]">
+                        <FileCheck2 className="w-5 h-5 stroke-[1.5]" />
                       </div>
                     )}
                   </div>
 
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-bold text-slate-500">Rank #{idx + 1}</span>
+                      <span className="text-xs font-semibold text-[#64748B]">Rank #{idx + 1}</span>
                       <Badge type={match.matchedItem.type} size="sm" />
-                      <span className="text-xs font-bold text-[#8D82F9] uppercase tracking-wider">
+                      <span className="text-xs font-semibold text-[#3B82F6] uppercase tracking-wider">
                         {match.matchedItem.categoryName}
                       </span>
                     </div>
                     <Link
                       to={`/items/${match.matchedItem.id}`}
-                      className="text-lg font-bold text-[#F1F5F9] hover:text-[#8D82F9] transition"
+                      className="text-base font-semibold text-[#0F172A] hover:text-[#3B82F6] transition-colors"
                     >
                       {match.matchedItem.title}
                     </Link>
-                    <div className="flex items-center gap-2 text-xs text-[#94A3B8] mt-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#94A3B8]" />
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] mt-1">
+                      <MapPin className="w-3.5 h-3.5" />
                       <span>{match.matchedItem.city} • {match.matchedItem.locationAddress}</span>
                       <span>•</span>
-                      <Calendar className="w-3.5 h-3.5 text-[#94A3B8]" />
+                      <Calendar className="w-3.5 h-3.5" />
                       <span>Incident: {match.matchedItem.incidentDate}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Score Pill */}
                 <div className="flex items-center sm:flex-col sm:items-end justify-between gap-1 flex-shrink-0">
-                  <div className={`px-4 py-2 rounded-2xl border font-extrabold text-base flex items-center gap-1.5 shadow-sm ${getScoreColor(match.score)}`}>
-                    <Sparkles className="w-4 h-4" />
+                  <div className={`px-3 py-1.5 rounded-lg border font-bold text-sm flex items-center gap-1.5 ${getScoreColor(match.score)}`}>
+                    <Sparkles className="w-3.5 h-3.5" />
                     <span>{match.score}% Match</span>
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Confidence Score</span>
+                  <span className="text-[11px] text-[#64748B]">Similarity Score</span>
                 </div>
               </div>
 
-              {/* Score Factor Breakdown Progress Bars */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-[#182338] rounded-xl border border-[#2B3850] text-xs">
+              {/* Score Factor Breakdown */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] text-xs">
                 <div>
-                  <div className="flex justify-between text-[#94A3B8] font-semibold mb-1">
+                  <div className="flex justify-between text-[#64748B] font-medium mb-1">
                     <span>Category</span>
-                    <span className="text-[#F1F5F9]">{match.explanation.categoryScore}/35</span>
+                    <span className="text-[#0F172A]">{match.explanation.categoryScore}/35</span>
                   </div>
-                  <div className="h-1.5 bg-[#121A2B] rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#6D5EF7]"
+                      className="h-full bg-[#172554]"
                       style={{ width: `${(match.explanation.categoryScore / 35) * 100}%` }}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[#94A3B8] font-semibold mb-1">
-                    <span>Keyword Overlap</span>
-                    <span className="text-[#F1F5F9]">{match.explanation.textScore}/30</span>
+                  <div className="flex justify-between text-[#64748B] font-medium mb-1">
+                    <span>Keywords</span>
+                    <span className="text-[#0F172A]">{match.explanation.textScore}/30</span>
                   </div>
-                  <div className="h-1.5 bg-[#121A2B] rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#8D82F9]"
+                      className="h-full bg-[#3B82F6]"
                       style={{ width: `${(match.explanation.textScore / 30) * 100}%` }}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[#94A3B8] font-semibold mb-1">
-                    <span>Location Proximity</span>
-                    <span className="text-[#F1F5F9]">{match.explanation.locationScore}/20</span>
+                  <div className="flex justify-between text-[#64748B] font-medium mb-1">
+                    <span>Location</span>
+                    <span className="text-[#0F172A]">{match.explanation.locationScore}/20</span>
                   </div>
-                  <div className="h-1.5 bg-[#121A2B] rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#2DD4BF]"
+                      className="h-full bg-emerald-600"
                       style={{ width: `${(match.explanation.locationScore / 20) * 100}%` }}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[#94A3B8] font-semibold mb-1">
-                    <span>Date Proximity</span>
-                    <span className="text-[#F1F5F9]">{match.explanation.dateProximityScore}/15</span>
+                  <div className="flex justify-between text-[#64748B] font-medium mb-1">
+                    <span>Date</span>
+                    <span className="text-[#0F172A]">{match.explanation.dateProximityScore}/15</span>
                   </div>
-                  <div className="h-1.5 bg-[#121A2B] rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-amber-400"
+                      className="h-full bg-amber-500"
                       style={{ width: `${(match.explanation.dateProximityScore / 15) * 100}%` }}
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Explanatory Reasons List */}
-              <div className="space-y-1.5">
-                <span className="text-xs font-bold text-[#8D82F9] uppercase tracking-wider block mb-2">
-                  Match Justifications:
+              {/* Reasons */}
+              <div>
+                <span className="text-xs font-semibold text-[#334155] uppercase tracking-wider block mb-2">
+                  Match Reasons
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {match.explanation.matchReasons.map((reason, i) => (
-                    <div key={i} className="flex items-center text-xs text-[#F1F5F9] gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2DD4BF] flex-shrink-0" />
+                    <div key={i} className="flex items-center text-xs text-[#334155] gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
                       <span>{reason}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Actions Footer */}
-              <div className="pt-4 border-t border-[#2B3850] flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
                 <Link
                   to={`/items/${match.matchedItem.id}`}
-                  className="text-xs font-semibold text-[#8D82F9] hover:text-[#A79FFB] transition flex items-center gap-1"
+                  className="text-xs font-medium text-[#3B82F6] hover:text-[#2563EB] transition-colors flex items-center gap-1"
                 >
-                  Inspect Candidate Report <ExternalLink className="w-3.5 h-3.5" />
+                  View Item Details <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
 
                 {match.matchedItem.type === 'FOUND' && (
                   <button
                     onClick={() => handleOpenClaimModal(match)}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition shadow-md shadow-emerald-600/25 flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 bg-[#172554] hover:bg-[#1E3A8A] text-white rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Claim This Found Item</span>
@@ -341,7 +330,7 @@ export const PotentialMatchesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Claim Modal on Candidate */}
+      {/* Claim Modal */}
       {selectedCandidate && (
         <Modal
           isOpen={claimModalOpen}
@@ -350,22 +339,22 @@ export const PotentialMatchesPage: React.FC = () => {
         >
           {claimSuccess ? (
             <div className="py-6 text-center space-y-2">
-              <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-              <h4 className="text-base font-bold text-[#F1F5F9]">Claim Submitted!</h4>
-              <p className="text-xs text-[#94A3B8]">
-                The finder has been alerted and will review your ownership details.
+              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+              <h4 className="text-base font-semibold text-[#0F172A]">Claim Submitted</h4>
+              <p className="text-xs text-[#64748B]">
+                The finder has been notified and will review your ownership details.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleClaimSubmit} className="space-y-4 text-[#F1F5F9]">
+            <form onSubmit={handleClaimSubmit} className="space-y-4 text-[#0F172A]">
               {claimError && (
-                <div className="p-3 bg-rose-500/15 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-medium">
+                <div className="p-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-medium">
                   {claimError}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1">
+                <label className="block text-sm font-medium text-[#0F172A] mb-1">
                   Proof of Ownership *
                 </label>
                 <textarea
@@ -374,25 +363,25 @@ export const PotentialMatchesPage: React.FC = () => {
                   placeholder="Detail purchase history, unique markings, or loss context..."
                   value={proofDescription}
                   onChange={(e) => setProofDescription(e.target.value)}
-                  className="w-full p-3 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                  className="saas-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1">
+                <label className="block text-sm font-medium text-[#0F172A] mb-1">
                   Secret Identifier (Confidential)
                 </label>
                 <input
                   type="text"
-                  placeholder="Lockscreen passcode pattern, serial number, engraved initials..."
+                  placeholder="Lockscreen pattern, serial number, engraved initials..."
                   value={secretIdentifiers}
                   onChange={(e) => setSecretIdentifiers(e.target.value)}
-                  className="w-full p-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                  className="saas-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#F1F5F9] uppercase tracking-wider mb-1">
+                <label className="block text-sm font-medium text-[#0F172A] mb-1">
                   Contact Phone
                 </label>
                 <input
@@ -400,7 +389,7 @@ export const PotentialMatchesPage: React.FC = () => {
                   placeholder="+1 (555) 000-0000"
                   value={claimPhone}
                   onChange={(e) => setClaimPhone(e.target.value)}
-                  className="w-full p-2.5 bg-[#182338] border border-[#2B3850] rounded-xl text-sm text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7]"
+                  className="saas-input"
                 />
               </div>
 
@@ -408,14 +397,14 @@ export const PotentialMatchesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setClaimModalOpen(false)}
-                  className="flex-1 py-2 bg-[#182338] text-[#94A3B8] hover:text-[#F1F5F9] border border-[#2B3850] rounded-xl text-xs font-semibold cursor-pointer"
+                  className="flex-1 py-2 bg-white text-[#334155] hover:bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingClaim || proofDescription.length < 10}
-                  className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50 cursor-pointer shadow-md shadow-emerald-600/25"
+                  className="flex-1 py-2 bg-[#172554] hover:bg-[#1E3A8A] text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {submittingClaim ? 'Submitting...' : 'Confirm Claim'}
                 </button>

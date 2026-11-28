@@ -15,19 +15,19 @@ export const StatCard: React.FC<StatCardProps> = ({
   value,
   icon: Icon,
   subtitle,
-  iconColor = 'text-[#6D5EF7]',
-  iconBg = 'bg-[#6D5EF7]/15 border border-[#6D5EF7]/30',
+  iconColor = 'text-[#172554]',
+  iconBg = 'bg-[#F1F5F9] border border-[#E2E8F0]',
 }) => {
   return (
-    <div className="bg-[#121A2B] p-6 rounded-2xl border border-[#2B3850] shadow-card hover:border-[#6D5EF7]/50 transition duration-200">
+    <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] shadow-subtle hover:border-[#CBD5E1] transition-colors">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium text-[#94A3B8]">{title}</span>
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${iconBg} ${iconColor}`}>
-          <Icon className="w-5 h-5 stroke-[2]" />
+        <span className="text-sm font-medium text-[#64748B]">{title}</span>
+        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${iconBg} ${iconColor}`}>
+          <Icon className="w-4 h-4 stroke-[2]" />
         </div>
       </div>
-      <div className="text-2xl font-bold tracking-tight text-[#F1F5F9]">{value}</div>
-      {subtitle && <p className="mt-1 text-xs text-[#94A3B8]">{subtitle}</p>}
+      <div className="text-2xl font-bold tracking-tight text-[#0F172A]">{value}</div>
+      {subtitle && <p className="mt-1 text-xs text-[#64748B]">{subtitle}</p>}
     </div>
   );
 };

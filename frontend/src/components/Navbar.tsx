@@ -2,13 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { NotificationDropdown } from './NotificationDropdown';
-import {
-  Compass,
-  LogOut,
-  Menu,
-  X,
-  Shield,
-} from 'lucide-react';
+import { Compass, LogOut, Menu, X, Shield } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -18,86 +12,51 @@ export const Navbar: React.FC = () => {
 
   const handleLogout = () => {
     logout();
+    setMobileMenuOpen(false);
     navigate('/login');
   };
 
   const isActive = (path: string) => location.pathname === path;
 
+  const navLinkClass = (active: boolean) =>
+    `px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+      active
+        ? 'text-[#172554] bg-[#F1F5F9] font-semibold'
+        : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+    }`;
+
   return (
-    <nav className="sticky top-0 z-40 glass-nav">
+    <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#6D5EF7] to-[#8D82F9] flex items-center justify-center text-white shadow-md shadow-[#6D5EF7]/25 group-hover:scale-105 transition-transform">
-              <Compass className="w-5 h-5 stroke-[2.2]" />
+            <div className="w-8 h-8 rounded-lg bg-[#172554] flex items-center justify-center text-white transition-colors group-hover:bg-[#1E3A8A]">
+              <Compass className="w-4 h-4 stroke-[2.2]" />
             </div>
-            <div>
-              <span className="font-extrabold text-lg tracking-tight text-[#F1F5F9] group-hover:text-[#6D5EF7] transition">
-                Smart<span className="text-[#6D5EF7]">Recovery</span>
-              </span>
-              <span className="block text-[10px] uppercase font-bold tracking-widest text-[#94A3B8] -mt-1">
-                Lost &amp; Found
-              </span>
-            </div>
+            <span className="font-bold text-lg tracking-tight text-[#0F172A]">
+              Smart<span className="text-[#3B82F6]">Recovery</span>
+            </span>
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center space-x-1.5">
-            <Link
-              to="/search"
-              className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
-                isActive('/search')
-                  ? 'text-[#6D5EF7] bg-[#182338] border border-[#2B3850] font-semibold'
-                  : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]/60'
-              }`}
-            >
-              Browse Items
+          <div className="hidden md:flex items-center space-x-1">
+            <Link to="/search" className={navLinkClass(isActive('/search'))}>
+              Search Items
             </Link>
-
-            <Link
-              to="/report-lost"
-              className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
-                isActive('/report-lost')
-                  ? 'text-rose-400 bg-rose-500/10 border border-rose-500/30 font-semibold'
-                  : 'text-[#94A3B8] hover:text-rose-400 hover:bg-rose-500/10'
-              }`}
-            >
+            <Link to="/report-lost" className={navLinkClass(isActive('/report-lost'))}>
               Report Lost
             </Link>
-
-            <Link
-              to="/report-found"
-              className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
-                isActive('/report-found')
-                  ? 'text-[#2DD4BF] bg-[#2DD4BF]/10 border border-[#2DD4BF]/30 font-semibold'
-                  : 'text-[#94A3B8] hover:text-[#2DD4BF] hover:bg-[#2DD4BF]/10'
-              }`}
-            >
+            <Link to="/report-found" className={navLinkClass(isActive('/report-found'))}>
               Report Found
             </Link>
 
             {isAuthenticated && (
               <>
-                <Link
-                  to="/dashboard"
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
-                    isActive('/dashboard')
-                      ? 'text-[#6D5EF7] bg-[#182338] border border-[#2B3850] font-semibold'
-                      : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]/60'
-                  }`}
-                >
+                <Link to="/dashboard" className={navLinkClass(isActive('/dashboard'))}>
                   Dashboard
                 </Link>
-
-                <Link
-                  to="/claims"
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
-                    isActive('/claims')
-                      ? 'text-[#6D5EF7] bg-[#182338] border border-[#2B3850] font-semibold'
-                      : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]/60'
-                  }`}
-                >
+                <Link to="/claims" className={navLinkClass(isActive('/claims'))}>
                   Claims
                 </Link>
               </>
@@ -106,41 +65,42 @@ export const Navbar: React.FC = () => {
             {isAdmin && (
               <Link
                 to="/admin"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition border ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wide transition-colors border ml-1 ${
                   location.pathname.startsWith('/admin')
-                    ? 'bg-[#6D5EF7] text-white border-[#6D5EF7]'
-                    : 'bg-[#182338] text-[#F1F5F9] border-[#2B3850] hover:border-[#6D5EF7]/50'
+                    ? 'bg-[#172554] text-white border-[#172554]'
+                    : 'bg-[#F8FAFC] text-[#334155] border-[#E2E8F0] hover:border-[#CBD5E1] hover:text-[#0F172A]'
                 }`}
               >
-                <Shield className="w-3.5 h-3.5 text-amber-400" />
+                <Shield className="w-3.5 h-3.5" />
                 Admin
               </Link>
             )}
           </div>
 
-          {/* Right Action Icons & User Dropdown */}
+          {/* Right Actions */}
           <div className="hidden md:flex items-center space-x-3">
             {isAuthenticated ? (
               <>
                 <NotificationDropdown />
-
-                <div className="h-6 w-px bg-[#2B3850]" />
-
-                <div className="flex items-center gap-3">
+                <div className="h-5 w-px bg-[#E2E8F0]" />
+                <div className="flex items-center gap-2">
                   <Link
                     to="/profile"
-                    className="flex items-center gap-2 text-[#94A3B8] hover:text-[#F1F5F9] transition p-1.5 rounded-xl hover:bg-[#182338]"
+                    className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A] transition-colors px-2 py-1.5 rounded-md hover:bg-[#F8FAFC]"
                   >
-                    <div className="w-8 h-8 rounded-full bg-[#6D5EF7]/20 border border-[#6D5EF7]/40 text-[#6D5EF7] flex items-center justify-center font-bold text-xs">
-                      {user?.fullName?.charAt(0) || 'U'}
+                    <div className="w-7 h-7 rounded-full bg-[#172554] text-white flex items-center justify-center font-semibold text-xs">
+                      {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                     </div>
-                    <span className="text-xs font-semibold max-w-[120px] truncate text-[#F1F5F9]">{user?.fullName}</span>
+                    <span className="text-sm font-medium max-w-[130px] truncate text-[#0F172A]">
+                      {user?.fullName}
+                    </span>
                   </Link>
 
                   <button
                     onClick={handleLogout}
-                    className="p-2 text-slate-400 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition cursor-pointer"
+                    className="p-2 text-[#64748B] hover:text-rose-600 rounded-md hover:bg-rose-50 transition-colors cursor-pointer"
                     title="Sign Out"
+                    aria-label="Sign Out"
                   >
                     <LogOut className="w-4 h-4" />
                   </button>
@@ -150,13 +110,13 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338] rounded-xl transition"
+                  className="px-3.5 py-2 text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-[#6D5EF7] hover:bg-[#5B4CE6] rounded-xl transition shadow-md shadow-[#6D5EF7]/25"
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#172554] hover:bg-[#1E3A8A] rounded-lg transition-colors shadow-subtle"
                 >
                   Get Started
                 </Link>
@@ -169,10 +129,10 @@ export const Navbar: React.FC = () => {
             {isAuthenticated && <NotificationDropdown />}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338] transition cursor-pointer"
+              className="p-2 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -180,88 +140,85 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#2B3850] bg-[#121A2B] px-4 pt-3 pb-6 space-y-2 animate-in slide-in-from-top-2">
+        <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 pt-3 pb-5 space-y-1">
           <Link
             to="/search"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-xl text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]"
+            className="block px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
           >
-            Browse All Items
+            Search Items
           </Link>
           <Link
             to="/report-lost"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-500/10"
+            className="block px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
           >
-            Report Lost Belonging
+            Report Lost Item
           </Link>
           <Link
             to="/report-found"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-xl text-sm font-medium text-[#2DD4BF] hover:bg-[#2DD4BF]/10"
+            className="block px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
           >
             Report Found Item
           </Link>
 
           {isAuthenticated ? (
             <>
-              <div className="pt-2 border-t border-[#2B3850]">
+              <Link
+                to="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                Dashboard
+              </Link>
+              <Link
+                to="/claims"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                Claims
+              </Link>
+              <Link
+                to="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                Account Settings
+              </Link>
+              {isAdmin && (
                 <Link
-                  to="/dashboard"
+                  to="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-xl text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]"
+                  className="block px-3 py-2 rounded-md text-sm font-semibold text-[#172554] hover:bg-[#F8FAFC]"
                 >
-                  User Dashboard
+                  Admin Portal
                 </Link>
-                <Link
-                  to="/claims"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-xl text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]"
-                >
-                  My Claims &amp; Verification
-                </Link>
-                <Link
-                  to="/profile"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-xl text-sm font-medium text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#182338]"
-                >
-                  Account Settings
-                </Link>
-                {isAdmin && (
-                  <Link
-                    to="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-semibold text-white bg-[#6D5EF7] mt-2"
-                  >
-                    Admin Dashboard
-                  </Link>
-                )}
+              )}
+              <div className="pt-2 border-t border-[#E2E8F0]">
                 <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleLogout();
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-500/10 mt-2 cursor-pointer"
+                  onClick={handleLogout}
+                  className="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
                 >
-                  Sign Out ({user?.fullName})
+                  Sign Out
                 </button>
               </div>
             </>
           ) : (
-            <div className="pt-3 border-t border-[#2B3850] flex flex-col gap-2">
+            <div className="pt-3 border-t border-[#E2E8F0] flex flex-col gap-2">
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center px-4 py-2.5 text-sm font-medium text-[#F1F5F9] bg-[#182338] border border-[#2B3850] rounded-xl"
+                className="block text-center px-4 py-2 rounded-lg text-sm font-medium text-[#334155] border border-[#E2E8F0] hover:bg-[#F8FAFC]"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[#6D5EF7] hover:bg-[#5B4CE6] rounded-xl shadow-md shadow-[#6D5EF7]/25"
+                className="block text-center px-4 py-2 rounded-lg text-sm font-medium text-white bg-[#172554] hover:bg-[#1E3A8A]"
               >
-                Create Account
+                Get Started
               </Link>
             </div>
           )}

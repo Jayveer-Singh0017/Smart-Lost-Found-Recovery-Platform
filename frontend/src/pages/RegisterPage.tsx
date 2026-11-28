@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/api';
-import { Compass, Lock, Mail, User, Phone, AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Compass, Lock, Mail, User, Phone, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 const registerSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100, 'Full name cannot exceed 100 characters'),
@@ -23,7 +23,6 @@ export const RegisterPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Clear any existing stale session tokens when visiting register page
   React.useEffect(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -55,42 +54,40 @@ export const RegisterPage: React.FC = () => {
       });
       navigate('/dashboard', { replace: true });
     } catch (err: any) {
-      const msg = getApiErrorMessage(err);
-      setErrorMessage(msg);
+      setErrorMessage(getApiErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-[85vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#0B1020]">
+    <div className="min-h-[calc(100vh-10rem)] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#F8FAFC]">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-flex items-center gap-2.5 group mb-4">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#6D5EF7] to-[#8D82F9] flex items-center justify-center text-white shadow-lg shadow-[#6D5EF7]/30 group-hover:scale-105 transition-transform">
-            <Compass className="w-6 h-6 stroke-[2.2]" />
+        <Link to="/" className="inline-flex items-center gap-2 mb-5">
+          <div className="w-9 h-9 rounded-lg bg-[#172554] flex items-center justify-center text-white">
+            <Compass className="w-5 h-5 stroke-[2.2]" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-[#F1F5F9]">
-            Smart<span className="text-[#6D5EF7]">Recovery</span>
+          <span className="font-bold text-xl tracking-tight text-[#0F172A]">
+            Smart<span className="text-[#3B82F6]">Recovery</span>
           </span>
         </Link>
-        <h2 className="text-2xl font-bold tracking-tight text-[#F1F5F9]">Create your account</h2>
-        <p className="mt-1.5 text-sm text-[#94A3B8]">
-          Already registered?{' '}
-          <Link to="/login" className="font-semibold text-[#6D5EF7] hover:text-[#8D82F9] transition">
-            Sign in here
-          </Link>
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+          Create your account
+        </h1>
+        <p className="mt-1.5 text-sm text-[#64748B]">
+          Start reporting and recovering belongings
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-[#121A2B] py-8 px-6 shadow-2xl rounded-2xl border border-[#2B3850] sm:px-10">
+      <div className="mt-7 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white py-8 px-6 rounded-lg border border-[#E2E8F0] shadow-card sm:px-8">
           {errorMessage && (
             <div
               role="alert"
-              className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm font-medium flex items-start gap-3"
+              className="mb-5 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-start gap-2.5"
             >
-              <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-400 mt-0.5" />
-              <div className="flex-1 leading-relaxed">{errorMessage}</div>
+              <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600 mt-0.5" />
+              <div className="flex-1 leading-snug">{errorMessage}</div>
             </div>
           )}
 
@@ -98,118 +95,122 @@ export const RegisterPage: React.FC = () => {
             <div>
               <label
                 htmlFor="fullName"
-                className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] mb-1.5"
               >
-                Full Name
+                Full name
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <User className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3 pointer-events-none" />
                 <input
                   id="fullName"
                   type="text"
                   autoComplete="name"
                   placeholder="Alex Morgan"
                   {...register('fullName')}
-                  className="w-full pl-10 pr-3.5 py-3 text-sm bg-[#182338] border border-[#2B3850] rounded-xl text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] focus:border-[#6D5EF7] transition"
+                  className="w-full h-10 pl-10 pr-3.5 text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6] transition-colors"
                 />
               </div>
               {errors.fullName && (
-                <p className="mt-1.5 text-xs text-rose-400 font-medium">{errors.fullName.message}</p>
+                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.fullName.message}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="email"
-                className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] mb-1.5"
               >
-                Email Address
+                Email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3 pointer-events-none" />
                 <input
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="alex.morgan@example.com"
+                  placeholder="name@example.com"
                   {...register('email')}
-                  className="w-full pl-10 pr-3.5 py-3 text-sm bg-[#182338] border border-[#2B3850] rounded-xl text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] focus:border-[#6D5EF7] transition"
+                  className="w-full h-10 pl-10 pr-3.5 text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6] transition-colors"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1.5 text-xs text-rose-400 font-medium">{errors.email.message}</p>
+                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.email.message}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3 pointer-events-none" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   placeholder="Minimum 6 characters"
                   {...register('password')}
-                  className="w-full pl-10 pr-10 py-3 text-sm bg-[#182338] border border-[#2B3850] rounded-xl text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] focus:border-[#6D5EF7] transition"
+                  className="w-full h-10 pl-10 pr-10 text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3.5 top-3.5 text-slate-400 hover:text-[#F1F5F9] transition"
+                  className="absolute right-3 top-2.5 text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1.5 text-xs text-rose-400 font-medium">{errors.password.message}</p>
+                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.password.message}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="phoneNumber"
-                className="block text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] mb-1.5"
               >
-                Phone Number <span className="text-slate-500 font-normal lowercase">(optional)</span>
+                Phone number <span className="text-[#64748B] font-normal">(optional)</span>
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Phone className="w-4 h-4 text-[#64748B] absolute left-3.5 top-3 pointer-events-none" />
                 <input
                   id="phoneNumber"
                   type="tel"
                   autoComplete="tel"
                   placeholder="+1 (555) 234-5678"
                   {...register('phoneNumber')}
-                  className="w-full pl-10 pr-3.5 py-3 text-sm bg-[#182338] border border-[#2B3850] rounded-xl text-[#F1F5F9] placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#6D5EF7] focus:border-[#6D5EF7] transition"
+                  className="w-full h-10 pl-10 pr-3.5 text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 focus:border-[#3B82F6] transition-colors"
                 />
               </div>
               {errors.phoneNumber && (
-                <p className="mt-1.5 text-xs text-rose-400 font-medium">{errors.phoneNumber.message}</p>
+                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.phoneNumber.message}</p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-2 py-3.5 px-4 bg-[#6D5EF7] hover:bg-[#5B4CE6] text-white font-semibold rounded-xl text-sm transition-all shadow-md shadow-[#6D5EF7]/25 hover:shadow-lg hover:shadow-[#6D5EF7]/40 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full h-10 px-4 bg-[#172554] hover:bg-[#1E3A8A] text-white font-medium rounded-lg text-sm transition-colors flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer mt-2"
             >
               {submitting ? (
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
-                <>
-                  <span>Create Account</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                'Create Account'
               )}
             </button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-[#64748B]">
+            Already have an account?{' '}
+            <Link to="/login" className="font-medium text-[#3B82F6] hover:text-[#2563EB] transition-colors">
+              Sign in
+            </Link>
+          </p>
         </div>
       </div>
     </div>
